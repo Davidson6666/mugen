@@ -37,3 +37,9 @@ test('rotas: luta, resultado e conta exigem pre-condicao; conta exige login', ()
   assert.equal(guardFor('result'), 'result');
   assert.equal(guardFor('account'), 'auth');
 });
+
+test('como jogar possui rota pública', () => {
+  assert.equal(pathFor('howToPlay'), '/comojogar');
+  assert.equal(screenFor('/comojogar'), 'howToPlay');
+  assert.equal(guardFor('howToPlay'), null);
+});

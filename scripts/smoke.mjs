@@ -37,7 +37,7 @@ const TELAS = [
   { nome: 'pausa', espera: 700, teclas: [['Escape', 'Escape']] },
   { nome: 'lista de golpes', espera: 800, teclas: [['s', 'KeyS'], ['Enter', 'Enter']] },
 ];
-const DO_MENU = [['ranking', 3], ['conquistas', 4], ['configuracoes', 7], ['login', 1], ['area de treino', 6], ['modo historia', 5]];
+const DO_MENU = [['ranking', 3], ['conquistas', 4], ['configuracoes', 7], ['como jogar', 8], ['login', 1], ['area de treino', 6], ['modo historia', 5]];
 
 let falhas = 0;
 function conferir(nome, pagina, desde) {
@@ -75,7 +75,7 @@ try {
   }
   // Rotas: endereco direto abre a tela certa, 404 e paginas que exigem pre-condicao.
   const ROTAS = [
-    ['/ranking', '/ranking'], ['/cadastro', '/cadastro'], ['/login', '/login'], ['/conquistas', '/conquistas'],
+    ['/comojogar', '/comojogar'], ['/ranking', '/ranking'], ['/cadastro', '/cadastro'], ['/login', '/login'], ['/conquistas', '/conquistas'],
     ['/nao-existe', '/nao-existe'], // 404: fica no endereco e mostra a pagina de nao encontrado
     ['/luta', '/'], ['/resultado', '/'], // sem partida, voltam ao menu
     ['/conta', '/login'], // area protegida sem sessao, vai ao login

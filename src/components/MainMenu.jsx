@@ -20,6 +20,7 @@ const OPTIONS = [
   { id: 'story', label: 'MODO HISTORIA', hint: 'ENFRENTE UMA SEQUENCIA DE LUTAS ATE O FINAL' },
   { id: 'training', label: 'AREA DE TREINO', hint: 'TREINE GOLPES E COMBOS NUM BONECO QUE NAO REVIDA' },
   { id: 'settings', label: 'CONFIGURACOES', hint: 'CONTROLES E AJUSTES' },
+  { id: 'howToPlay', label: 'COMO JOGAR', hint: 'APRENDA OS CONTROLES E AS REGRAS' },
 ];
 
 // As opcoes descem acompanhando a borda da faixa diagonal, no campo azul.
@@ -28,10 +29,10 @@ const OPTIONS = [
 // linha de dica la embaixo - por isso as sete cabem apertadas, com a capsula
 // mais baixa que o padrao.
 const OPTION_WIDTH = 340;
-const OPTION_HEIGHT = 42;
+const OPTION_HEIGHT = 38;
 
 const optionPosition = (index) => {
-  const y = 286 + index * 45;
+  const y = 286 + index * 42;
   return [1212 - y - 16, y];
 };
 
@@ -115,6 +116,10 @@ export default function MainMenu() {
         return;
       }
       go('characterSelect');
+      return;
+    }
+    if (option.id === 'howToPlay') {
+      go('howToPlay');
       return;
     }
     startSetup(option.id);

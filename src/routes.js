@@ -19,6 +19,7 @@ export const ROUTES = [
   { screen: 'leaderboard', path: '/ranking' },
   { screen: 'achievements', path: '/conquistas' },
   { screen: 'settings', path: '/configuracoes' },
+  { screen: 'howToPlay', path: '/comojogar' },
   { screen: 'login', path: '/login' },
   { screen: 'register', path: '/cadastro' },
   { screen: 'account', path: '/conta', guard: 'auth' },

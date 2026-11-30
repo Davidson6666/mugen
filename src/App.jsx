@@ -17,6 +17,7 @@ import Battle from './components/Battle.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
 import StoryEndingScreen from './components/StoryEndingScreen.jsx';
 import SettingsScreen from './components/SettingsScreen.jsx';
+import HowToPlayScreen from './components/HowToPlayScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import LeaderboardScreen from './components/LeaderboardScreen.jsx';
 import MatchmakingScreen from './components/MatchmakingScreen.jsx';
@@ -40,6 +41,7 @@ const SCREENS = {
   result: <ResultScreen />,
   storyEnding: <StoryEndingScreen />,
   settings: <SettingsScreen />,
+  howToPlay: <HowToPlayScreen />,
   login: <LoginScreen mode="login" />,
   register: <LoginScreen mode="register" />,
   leaderboard: <LeaderboardScreen />,
