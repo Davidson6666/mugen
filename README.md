@@ -73,6 +73,7 @@ O ranking é **por Elo**: ao fim de uma partida online, `report_match_result` ca
 | `/` | Menu principal |
 | `/personagem`, `/cenario`, `/versus`, `/luta`, `/resultado`, `/final`, `/fila` | Fluxo da partida (voltam ao menu se abertas sem partida) |
 | `/ranking`, `/conquistas`, `/configuracoes` | Ranking, conquistas e controles |
+| `/comojogar` | Instruções, controles e regras da partida |
 | `/login`, `/cadastro`, `/conta` | Conta |
 | qualquer outra | Página "não encontrada" (404) |
 
@@ -98,6 +99,8 @@ O projeto é um app estático (Vite), pronto para a Vercel; o [`vercel.json`](ve
 | Área de treino | Boneco que não revida (parado ou defendendo, escolhido na pausa), com histórico de teclas e dano do combo na tela |
 
 Controles padrão (remapeáveis em Configurações): `WASD` move, `J` soco, `K` chute, `L` especial. `J` + `K` juntos, colado no oponente, é o arremesso (não dá para defender; apertar junto também escapa). O segundo jogador usa as setas e `Num 1/2/3`. Controles de PS5 e Xbox em [docs/CONTROLES.md](docs/CONTROLES.md). A lista de golpes de cada lutador abre na pausa (`Esc`).
+
+O menu principal também oferece a opção **Como Jogar**, com os controles configurados pelos jogadores e as regras da partida.
 
 ## Documentação do projeto
 

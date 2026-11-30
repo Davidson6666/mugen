@@ -36,6 +36,8 @@ HU14 - Ver Ranking
 HU15 - Fazer Login / Criar Conta
 HU16 - Ver Conquistas
 HU17 - Configurar Controles e Som
+HU18 - Acessar Minha Conta
+HU19 - Ver página não encontrada
 ```
 
 Tarefas técnicas e visuais já entregues:
@@ -90,6 +92,12 @@ Cadastro com e-mail e nome de exibição; contas antigas continuam entrando (30/
 Página Minha conta (área protegida) com logout (30/10)
 README com Supabase e políticas, .env.example e vercel.json (30/10)
 ```
+
+## Coluna "Em Teste"
+
+- HU20 - Consultar Como Jogar
+- Validar o diagrama atualizado
+- Testar a nova tela e sua navegação
 
 ## Coluna "A Fazer"
 

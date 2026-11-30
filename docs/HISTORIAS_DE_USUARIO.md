@@ -1,4 +1,4 @@
-# Histórias de usuário — Ruptura Arena
+np# Histórias de usuário — Ruptura Arena
 
 Cada história nasce de um caso de uso do [diagrama de casos de uso](casos-de-uso.png). O formato é "Como **[quem]**, quero **[o quê]**, para **[por quê]**", seguido dos critérios de aceite: o que precisa funcionar para a história ser considerada pronta.
 
@@ -16,8 +16,8 @@ Cada história nasce de um caso de uso do [diagrama de casos de uso](casos-de-us
 | Relação | Por quê |
 | --- | --- |
 | Jogar contra a CPU, Versus Local, Online, Modo História e Treinar `<<include>>` **Executar Combate** | Todos esses modos sempre terminam numa luta. |
-| Executar Combate `<<include>>` **Selecionar Personagem** e **Selecionar Mapa** | Não existe luta sem escolher o lutador e o cenário. |
-| Jogar Partida Online e Jogar Versus Local `<<include>>` **Fazer Login** | O online vale Elo, e no Versus Local o jogador 1 precisa de conta. |
+| Executar Combate `<<include>>` **Selecionar Personagem** e **Definir Cenário** | O cenário é escolhido pelo jogador no Versus CPU e Local, ou definido automaticamente nos demais modos. |
+| Jogar Partida Online e Jogar Versus Local `<<include>>` **Garantir Sessão** | É necessário possuir uma sessão ativa; o login só é solicitado quando não há sessão. |
 | Jogar Partida Online `<<include>>` **Buscar Oponente** | Toda partida online passa pela fila. |
 | **Pausar Partida** `<<extend>>` Executar Combate | Só acontece se o jogador apertar Esc. |
 | **Ver Lista de Golpes** `<<extend>>` Pausar Partida | Opcional, dentro da pausa. |
@@ -76,13 +76,14 @@ Como **jogador**, quero **lutar com socos, chutes, especiais e defesa**, para **
 
 ### HU09 — Selecionar Personagem
 Como **jogador**, quero **escolher meu lutador numa grade com retratos**, para **jogar com quem eu gosto**.
-- A grade mostra os 18 lutadores; o secreto aparece com cadeado até ser liberado.
+- A grade mostra os 20 lutadores; o secreto aparece com cadeado até ser liberado.
 - O lutador escolhido aparece grande, com nome e animação.
 
-### HU10 — Selecionar Mapa
+### HU10 — Definir Cenário
 Como **jogador**, quero **escolher o cenário da luta**, para **variar o ambiente**.
 - A tela mostra a prévia de cada cenário, incluindo os do campus UTFPR-CM.
-- A partida só começa quando confirmo o cenário (e a dificuldade, contra a CPU).
+- No Versus CPU e Local, o cenário é escolhido pelo jogador.
+- No Modo História, Treino e Online, o cenário é definido automaticamente.
 
 ### HU11 — Pausar Partida
 Como **jogador**, quero **pausar a luta com Esc**, para **parar sem perder a partida**.
@@ -98,12 +99,14 @@ Como **jogador**, quero **ver os comandos dos golpes do meu lutador na pausa**, 
 Como **jogador**, quero **jogar de novo contra o mesmo adversário no fim da luta**, para **não precisar refazer as escolhas**.
 - A tela de resultado mostra quem venceu e oferece REVANCHE ou MENU PRINCIPAL.
 - A revanche usa os mesmos lutadores e cenário.
+- A revanche está disponível nos modos Versus CPU e Local; partidas online retornam à fila por meio do menu.
 
 ### HU14 — Ver Ranking
 Como **jogador**, quero **ver a classificação dos jogadores online**, para **saber quem são os melhores**.
 - A lista mostra posição, nome, Elo, vitórias, derrotas e taxa de vitória.
 - Os três primeiros ganham medalha; se eu estiver logado, minha linha aparece destacada.
 - O ranking é aberto a todos, com ou sem conta.
+- O Elo e os resultados das partidas online são persistidos no Supabase.
 
 ### HU15 — Fazer Login / Criar Conta
 Como **jogador**, quero **criar uma conta com e-mail e entrar nela**, para **jogar online, aparecer no ranking e guardar conquistas**.
@@ -131,8 +134,18 @@ Como **jogador logado**, quero **ver os dados da minha conta e sair dela**, para
 - Mostra o nome no ranking, o Elo, vitórias, derrotas e aproveitamento.
 - O botão "Sair da conta" encerra a sessão e volta ao menu.
 
-### HU19 — Ver página não encontrada
+### HU19 — Ver página não encontrada (história técnica)
 Como **jogador**, quero **uma mensagem clara quando abro um endereço que não existe**, para **voltar ao jogo sem ficar perdido**.
 - Qualquer endereço inexistente mostra a página 404 com o endereço digitado.
 - Enter, Esc ou o botão levam de volta ao menu.
 - Abrir a luta ou o resultado sem ter jogado volta ao menu em vez de abrir uma tela quebrada.
+
+### HU20 — Consultar Como Jogar
+
+Como **jogador**, quero **consultar as instruções e os controles do jogo**, para **aprender a jogar antes de iniciar uma partida**.
+
+- A tela pode ser acessada pelo menu principal sem login.
+- Apresenta os controles dos dois jogadores.
+- Exibe as teclas configuradas pelo jogador.
+- Explica as regras e condições de vitória.
+- Permite retornar ao menu principal.
