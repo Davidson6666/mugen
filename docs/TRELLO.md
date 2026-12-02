@@ -91,6 +91,9 @@ Formulários de login e cadastro validados com Zod (30/10)
 Cadastro com e-mail e nome de exibição; contas antigas continuam entrando (30/10)
 Página Minha conta (área protegida) com logout (30/10)
 README com Supabase e políticas, .env.example e vercel.json (30/10)
+Humberto com corpo mais esbelto e golpes com quadros próprios (03/11)
+Lutador Professor Web (com forma Deus da Guerra e 16 poses de futebol)
+Lutadora Flavia (Coordenadora), com cenário de tribunal
 ```
 
 ## Coluna "Em Teste"
