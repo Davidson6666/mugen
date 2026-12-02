@@ -24,6 +24,14 @@ export default function Battle() {
   const { setup, finishMatch } = useGame();
   const [paused, setPaused] = useState(false);
   const [pauseIndex, setPauseIndex] = useState(0);
+  // Partida online: cada um pausa a sua tela e avisa o outro (que tambem ve a
+  // pausa). O cliente da rede nasce dentro do GameCanvas e chega aqui por netRef.
+  const online = setup.mode === 'online';
+  const localIndex = online ? (setup.localPlayerIndex ?? 0) : 0;
+  const netRef = useRef(null);
+  const pausedRef = useRef(false);
+  const [remotePaused, setRemotePaused] = useState(false);
+  const remoteSeenRef = useRef(0);
   // Area de treino: o boneco fica parado ou defende (trocado na pausa).
   const [dummyMode, setDummyMode] = useState('stand');
   const [touch] = useState(wantsTouchControls);
@@ -41,6 +49,36 @@ export default function Battle() {
     listOpenRef.current = moveListPlayer !== null;
   }, [moveListPlayer]);
 
+  const handleNet = useCallback((net) => { netRef.current = net; }, []);
+  const sendPause = useCallback((on) => {
+    if (online) netRef.current?.sendControl('pause', { on });
+  }, [online]);
+  const setPausedSynced = useCallback((next) => {
+    pausedRef.current = next;
+    setPaused(next);
+    sendPause(next);
+  }, [sendPause]);
+
+  // O adversario avisou que pausou (ou voltou).
+  const handleRemotePause = useCallback((payload) => {
+    remoteSeenRef.current = Date.now();
+    setRemotePaused(Boolean(payload?.on));
+  }, []);
+
+  // Enquanto estou pausado repito o aviso, e se o aviso dele parar de chegar a
+  // tela dele some sozinha: nenhuma mensagem perdida deixa a pausa presa.
+  useEffect(() => {
+    if (!online) return undefined;
+    const timer = setInterval(() => {
+      if (pausedRef.current) sendPause(true);
+      if (remoteSeenRef.current && Date.now() - remoteSeenRef.current > 3500) setRemotePaused(false);
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+      if (pausedRef.current) sendPause(false);
+    };
+  }, [online, sendPause]);
+
   // ESC e Shift sao compartilhados: no Versus Player qualquer um dos dois
   // jogadores pausa com a mesma tecla.
   useEffect(() => {
@@ -52,13 +90,13 @@ export default function Battle() {
         setMoveListPlayer(null);
         return;
       }
-      setPaused((current) => !current);
+      setPausedSynced(!pausedRef.current);
       setPauseIndex(0);
       setMoveListPlayer(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [setPausedSynced]);
 
   // Kept alive while paused: Start must also be able to resume the match.
   useEffect(()=>{
@@ -72,11 +110,13 @@ export default function Battle() {
         const pause=buttonDown(pad,PAD_BUTTONS.pause),moves=buttonDown(pad,PAD_BUTTONS.moves);
         if(pause && !(before?.identity===identity&&before.pause)) {
           if(listOpenRef.current)setMoveListPlayer(null);
-          else setPaused(value=>!value);
+          else setPausedSynced(!pausedRef.current);
           setPauseIndex(0);
         } else if(moves && !(before?.identity===identity&&before.moves)) {
-          setPaused(true);
-          setMoveListPlayer(current=>current===player?null:player);
+          setPausedSynced(true);
+          // Online so existe a lista do meu lutador (1P na tela de quem joga).
+          const target=online?0:player;
+          setMoveListPlayer(current=>current===target?null:target);
           setPauseIndex(0);
         }
         previous.set(player,{identity,pause,moves});
@@ -85,12 +125,13 @@ export default function Battle() {
     };
     frame=requestAnimationFrame(poll);
     return ()=>cancelAnimationFrame(frame);
-  },[]);
+  },[setPausedSynced,online]);
 
   const onMove = (_player, direction) => {
     if (moveListPlayer !== null) {
-      if (direction === 'left' || direction === 'right') setMoveListPlayer((current) => 1 - current);
-      else scrollRef.current?.scrollBy({ top: direction === 'up' ? -90 : 90, behavior: 'smooth' });
+      if (direction === 'left' || direction === 'right') {
+        if (!online) setMoveListPlayer((current) => 1 - current);
+      } else scrollRef.current?.scrollBy({ top: direction === 'up' ? -90 : 90, behavior: 'smooth' });
       return;
     }
     if (direction === 'up' || direction === 'down') {
@@ -102,7 +143,7 @@ export default function Battle() {
   const onConfirm = (index = pauseIndex) => {
     if (moveListPlayer !== null) return;
     const option = pauseOptions[index].id;
-    if (option === 'resume') setPaused(false);
+    if (option === 'resume') setPausedSynced(false);
     else if (option === 'dummy') setDummyMode((mode) => (mode === 'block' ? 'stand' : 'block'));
     else if (option === 'moves') setMoveListPlayer(0);
     else resetTo('mainMenu');
@@ -128,8 +169,22 @@ export default function Battle() {
 
   return (
     <div className="screen screen--battle">
-      <GameCanvas setup={setup} paused={paused} onMatchEnd={handleMatchEnd} dummyMode={dummyMode} />
+      <GameCanvas setup={setup} paused={paused} onMatchEnd={handleMatchEnd} dummyMode={dummyMode} onNet={handleNet} onRemotePause={handleRemotePause} />
       {touch && <TouchControls hidden={paused} />}
+
+      {online && remotePaused && !paused && (
+        // O adversario pausou: a mesma faixa da pausa, sem opcoes (quem pausou
+        // e quem retoma).
+        <div className="cvs2-screen cvs2-screen--overlay">
+          <svg className="cvs2-svg" viewBox="0 0 1280 720">
+            <rect width={1280} height={720} fill={PALETTE.ink} opacity={0.6} />
+            <rect x={-10} y={200} width={1300} height={130} fill={PALETTE.fieldYellow} stroke={PALETTE.ink} strokeWidth={8} />
+            <Label x={640} y={305} size={120} anchor="middle" stroke={14}>PAUSA</Label>
+            <Label x={640} y={400} size={40} anchor="middle" stroke={7}>O ADVERSÁRIO PAUSOU A PARTIDA</Label>
+            <Label x={640} y={450} size={26} weight={600} anchor="middle" stroke={5}>AGUARDANDO ELE CONTINUAR</Label>
+          </svg>
+        </div>
+      )}
 
       {paused && (
         // Pausa no padrao dos anuncios do HUD: luta escurecida e faixa amarela.
@@ -153,7 +208,12 @@ export default function Battle() {
             </Label>
           </svg>}
           {moveListPlayer !== null && (
-            <MoveList characterIds={setup.characters} player={moveListPlayer} scrollRef={scrollRef} />
+            <MoveList
+              characterIds={online ? [setup.characters[localIndex]] : setup.characters}
+              player={online ? 0 : moveListPlayer}
+              ownOnly={online}
+              scrollRef={scrollRef}
+            />
           )}
         </div>
       )}

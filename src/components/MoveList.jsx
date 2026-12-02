@@ -7,7 +7,8 @@ import { padLabel } from '../utils/gamepad.js';
 
 // Lista de golpes aberta pela pausa: um jogador por vez (1P / 2P), com as
 // teclas daquele jogador. A navegacao (trocar jogador, rolar) vem da Battle.
-export default function MoveList({ characterIds, player, scrollRef }) {
+// ownOnly: partida online, so a lista do lutador de quem esta jogando.
+export default function MoveList({ characterIds, player, scrollRef, ownOnly = false }) {
   const [configs, setConfigs] = useState({});
   const pads=useGamepads();
   const pad=pads[player];
@@ -44,7 +45,7 @@ export default function MoveList({ characterIds, player, scrollRef }) {
       <div className="movelist__tabs">
         {characterIds.map((id, index) => (
           <span key={index} className={`movelist__tab movelist__tab--p${index + 1}${index === player ? ' is-active' : ''}`}>
-            {index + 1}P · {(configs[id]?.name ?? id).toUpperCase()}
+            {ownOnly ? 'SEU LUTADOR' : `${index + 1}P`} · {(configs[id]?.name ?? id).toUpperCase()}
           </span>
         ))}
       </div>

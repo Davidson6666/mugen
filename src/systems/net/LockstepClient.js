@@ -111,7 +111,7 @@ export class LockstepClient {
   // ligar o cliente a um canal simulado nos testes.
   bind() {
     this.channel.on('broadcast', { event: 'input' }, ({ payload }) => this.ingest(payload.frames));
-    for (const event of ['ping', 'pong', 'delay', 'lp', 'lq']) {
+    for (const event of ['ping', 'pong', 'delay', 'lp', 'lq', 'pause']) {
       this.channel.on('broadcast', { event: `delay:${event}` }, ({ payload }) => this.control(event, payload));
     }
     // Sinalizacao da conexao direta: oferta, resposta e candidatos ICE.
@@ -148,6 +148,9 @@ export class LockstepClient {
       this.pings.delete(payload.id);
       const sample = performance.now() - sentAt;
       this.rtt = this.rtt === null ? sample : this.rtt * 0.7 + sample * 0.3;
+    } else if (event === 'pause') {
+      // O adversario pausou ou voltou: a tela mostra a pausa para os dois.
+      this.onPause?.(payload);
     } else {
       this.agreement.receive(event, payload);
     }

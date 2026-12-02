@@ -127,7 +127,9 @@ function drawBoxes(layer, fighters, effects) {
 }
 
 // dummyMode: o que o boneco da area de treino faz ('stand' parado, 'block' defende).
-export default function GameCanvas({ setup, paused = false, onMatchEnd, dummyMode = 'stand' }) {
+// onNet: entrega a Battle o cliente da partida online (para avisar a pausa) e
+// null quando ele some; onRemotePause: o adversario pausou ou voltou ({ on }).
+export default function GameCanvas({ setup, paused = false, onMatchEnd, dummyMode = 'stand', onNet = null, onRemotePause = null }) {
   const containerRef = useRef(null);
   const [status, setStatus] = useState('loading');
   // A configuracao da partida e capturada na montagem: ela nao muda enquanto a
@@ -137,6 +139,13 @@ export default function GameCanvas({ setup, paused = false, onMatchEnd, dummyMod
   const dummyModeRef = useRef(dummyMode);
   const audioRef = useRef(null);
   const onMatchEndRef = useRef(onMatchEnd);
+  const onRemotePauseRef = useRef(onRemotePause);
+  const onNetRef = useRef(onNet);
+
+  useEffect(() => {
+    onRemotePauseRef.current = onRemotePause;
+    onNetRef.current = onNet;
+  }, [onRemotePause, onNet]);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -274,6 +283,8 @@ export default function GameCanvas({ setup, paused = false, onMatchEnd, dummyMod
 
       if (online) {
         net = new LockstepClient({ matchId: matchSetup.matchId, initiator: localIndex === 0 });
+        net.onPause = (payload) => onRemotePauseRef.current?.(payload);
+        onNetRef.current?.(net);
         await net.join();
         if (disposed) return;
         // Um computador carrega muito mais rapido que o outro. Quem chega
@@ -716,6 +727,7 @@ export default function GameCanvas({ setup, paused = false, onMatchEnd, dummyMod
       audioRef.current = null;
       net?.dispose();
       net = null;
+      onNetRef.current?.(null);
       if (onDebugKey) window.removeEventListener('keydown', onDebugKey);
       if (app) {
         app.destroy(true, { children: true });
