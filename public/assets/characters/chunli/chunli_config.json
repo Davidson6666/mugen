@@ -992,8 +992,8 @@
         2,
         2,
         1,
-        1,
-        1
+        5,
+        5
       ],
       "loop": false,
       "hits": [
@@ -1266,7 +1266,7 @@
           "sound": "voiceLight"
         }
       ],
-      "cooldown": 30
+      "cooldown": 75
     },
     "crouchPunch": {
       "frames": [

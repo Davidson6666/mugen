@@ -1025,7 +1025,7 @@
           "sound": "s1_31"
         }
       ],
-      "cooldown": 30
+      "cooldown": 40
     },
     "airLight": {
       "frames": [
